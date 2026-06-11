@@ -1,5 +1,7 @@
 # OneNote to Obsidian Exporter
 
+[中文说明](README.zh-CN.md)
+
 A zero-dependency PowerShell script that exports all OneNote notebooks to Obsidian-compatible Markdown files with full hierarchy, images, attachments, and formatting preserved.
 
 ## Features
