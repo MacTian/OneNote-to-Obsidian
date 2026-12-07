@@ -1,11 +1,24 @@
 # OneNote to Obsidian 导出工具
 
-零依赖的 PowerShell 脚本，将 OneNote 笔记本完整导出为 Obsidian 兼容的 Markdown 文件，保留层级结构、图片、附件和格式。
+免安装 Windows 小工具，将 OneNote 桌面版笔记本完整导出为 Obsidian 兼容的 Markdown 文件，保留层级结构、图片、附件和格式。
+
+## 下载运行
+
+1. 从 [Releases](https://github.com/MacTian/OneNote-to-Obsidian/releases/latest) 下载 `OneNote-to-Obsidian.exe`
+2. 直接双击运行，无需安装
+3. 打开 OneNote 桌面版，并至少打开一个笔记本
+4. 在工具中选择导出路径，点击“一键转换为 Obsidian”
+
+程序会自动检测 OneNote 桌面版进程、自动化接口和已打开的笔记本。连接正常后，“一键转换”按钮才会启用。
 
 ## 功能特性
 
+- **免安装 exe** — 单文件运行，不依赖 .NET 8 运行时
+- **自动连接检测** — 实时检查 OneNote 是否启动、笔记本是否已打开
+- **可视化导出** — 图形界面选择路径，显示实时进度和运行日志
+- **一键转换** — 一次导出 OneNote 中当前打开的全部笔记本
+- **运行提示** — 连接异常、路径错误和导出失败都会给出明确提示
 - **零外部依赖** — 无需 Pandoc 或任何第三方工具
-- **一键执行** — 双击 `.bat` 文件即可运行
 - **Obsidian 原生格式** — YAML 前置元数据、`![[image]]` 图片语法、双向链接
 - **完整内容支持** — 粗体、斜体、删除线、下划线、列表、表格、待办、标题、超链接
 - **双向链接** — OneNote 内部链接自动转换为 Obsidian `[[wikilinks]]`
@@ -25,12 +38,32 @@
 
 ## 快速开始
 
-1. 下载 `ExportOneNoteToObsidian.ps1` 和 `OneNote-to-Obsidian.bat`
-2. 将两个文件放在同一目录下
-3. 打开 OneNote 桌面版，确保所有笔记本已加载
-4. 双击 `OneNote-to-Obsidian.bat`
+1. 下载并双击 `OneNote-to-Obsidian.exe`
+2. 打开 OneNote 桌面版，确保需要导出的笔记本已加载
+3. 选择导出路径
+4. 点击“一键转换为 Obsidian”
+
+程序默认保存到 `文档\Obsidian\MyKnowledge`，也可以在界面中改选 Obsidian 仓库或任意目录。
+
+## 从源码构建
+
+需要 Windows、.NET Framework 4.x 编译器和已安装的 OneNote 桌面版：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+构建结果位于 `dist\OneNote-to-Obsidian.exe`。
 
 ## 使用方法
+
+图形界面：
+
+```text
+打开 OneNote 桌面版 -> 选择导出路径 -> 一键转换为 Obsidian
+```
+
+PowerShell 脚本仍然保留，适合高级用法：
 
 ```powershell
 # 基本用法（导出到 ~/Documents/Obsidian/MyKnowledge）
@@ -50,6 +83,9 @@
 
 # 设置大文件阈值（MB）
 .\ExportOneNoteToObsidian.ps1 -LargeFileMB 20
+
+# 无交互模式（供图形界面或其他程序调用）
+.\ExportOneNoteToObsidian.ps1 -ExportDir "D:\MyVault" -Force -NonInteractive
 ```
 
 ## 输出结构

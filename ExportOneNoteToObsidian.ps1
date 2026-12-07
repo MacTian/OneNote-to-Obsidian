@@ -14,16 +14,25 @@
     Backup existing export before overwriting. Default: false
 .PARAMETER DryRun
     Walk hierarchy and report counts without writing files. Default: false
+.PARAMETER NonInteractive
+    Suppress console prompts and emit machine-readable progress events.
 #>
 param(
     [string]$ExportDir,
     [int]$LargeFileMB,
     [switch]$Force,
     [switch]$Backup,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$NonInteractive
 )
 
 $ErrorActionPreference = "Continue"
+
+try {
+    [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+} catch {
+    # Console encoding is not available in every host.
+}
 
 # ============================================================
 # CONFIGURATION
@@ -38,6 +47,7 @@ $Config = @{
     Backup                = $Backup.IsPresent
     Force                 = $Force.IsPresent
     DryRun                = $DryRun.IsPresent
+    NonInteractive        = $NonInteractive.IsPresent
 }
 
 # Stats tracking
@@ -86,7 +96,7 @@ function Safe-FileName {
 function Ensure-Dir {
     param([string]$Path)
     if (!(Test-Path -LiteralPath $Path)) {
-        New-Item -ItemType Directory -LiteralPath $Path -Force | Out-Null
+        New-Item -ItemType Directory -Path $Path -Force | Out-Null
     }
     return $Path
 }
@@ -120,6 +130,20 @@ function Write-Log {
         default   { "White" }
     }
     Write-Host "  [$Level] $Message" -ForegroundColor $color
+}
+
+function Write-GuiEvent {
+    param([string]$Name, [string]$Value = "")
+    if ($Config.NonInteractive) {
+        [Console]::Out.WriteLine("@@OTO|$Name|$Value")
+        [Console]::Out.Flush()
+    }
+}
+
+function Pause-IfInteractive {
+    if (!$Config.NonInteractive) {
+        Read-Host "Press Enter to exit" | Out-Null
+    }
 }
 
 # ============================================================
@@ -1023,6 +1047,7 @@ function Export-NodeRecursive {
             if ($Script:CancelRequested) { break }
             $Script:ExportCurrent++
             $totalPages = $Script:ExportTotal
+            Write-GuiEvent "PAGE" "$($Script:ExportCurrent)|$totalPages|$(Decode-XmlEntities $page.Node.Name)"
             if ($totalPages -gt 0) {
                 $pct = [math]::Min([math]::Round(($Script:ExportCurrent / $totalPages) * 100), 100)
                 Write-Progress -Activity "Exporting pages" -Status "$($Script:ExportCurrent) / $totalPages ($pct%)" -PercentComplete $pct
@@ -1069,6 +1094,7 @@ function Export-AllNotebooks {
     $Script:ExportCurrent = 0
 
     Write-Log "Starting export of $totalPages pages..." "INFO"
+    Write-GuiEvent "TOTAL" "$totalPages"
 
     foreach ($nb in $notebooks) {
         if ($Script:CancelRequested) { break }
@@ -1159,6 +1185,7 @@ function Generate-Index {
 # ============================================================
 
 function Confirm-Overwrite {
+    if ($Config.NonInteractive) { return $true }
     if ($Config.Force) { return $true }
     if ($Config.Overwrite -ne $null) { return $Config.Overwrite }
 
@@ -1256,13 +1283,15 @@ Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
 if (!(Test-Environment)) {
-    Read-Host "Press Enter to exit"
+    Write-GuiEvent "STATE" "NO_ONENOTE"
+    Pause-IfInteractive
     exit 1
 }
 
 $OneNote = Connect-OneNote
 if (!$OneNote) {
-    Read-Host "Press Enter to exit"
+    Write-GuiEvent "STATE" "COM_FAILED"
+    Pause-IfInteractive
     exit 1
 }
 
@@ -1270,7 +1299,7 @@ if (!$OneNote) {
 if (!(Confirm-Overwrite)) {
     Write-Log "Export skipped by user" "INFO"
     Cleanup-COM $OneNote
-    Read-Host "Press Enter to exit"
+    Pause-IfInteractive
     exit 0
 }
 
@@ -1282,11 +1311,24 @@ try {
     $hierarchy = Read-Hierarchy $OneNote
     if (!$hierarchy) {
         Write-Log "Failed to read hierarchy" "ERROR"
+        Write-GuiEvent "ERROR" "无法读取 OneNote 笔记本层级"
+        Pause-IfInteractive
+        exit 1
+    }
+
+    $notebookCount = $hierarchy.Xml.SelectNodes("//one:Notebook", $hierarchy.Ns).Count
+    Write-GuiEvent "NOTEBOOKS" "$notebookCount"
+    if ($notebookCount -eq 0) {
+        Write-Log "No notebooks are open in OneNote." "ERROR"
+        Write-GuiEvent "ERROR" "OneNote 已连接，但没有打开的笔记本"
+        Pause-IfInteractive
         exit 1
     }
 
     if ($Config.DryRun) {
         Show-DryRunReport $hierarchy
+        Write-GuiEvent "DRYRUN_COMPLETE" "$notebookCount"
+        Pause-IfInteractive
         exit 0
     }
 
@@ -1295,9 +1337,17 @@ try {
 
     Export-AllNotebooks $OneNote $hierarchy
     Generate-Index $hierarchy
+} catch {
+    Write-Log "Export failed: $($_.Exception.Message)" "ERROR"
+    Write-GuiEvent "ERROR" $_.Exception.Message
+    Pause-IfInteractive
+    exit 1
 } finally {
     Cleanup-COM $OneNote
 }
 
 Show-FinalReport
-Read-Host "Press Enter to exit"
+$elapsed = (Get-Date) - $Script:Stats.StartTime
+$completeValue = "$($Script:Stats.Success)|$($Script:Stats.Failed)|$($Script:Stats.Images)|$($Script:Stats.Attachments)|$([math]::Round($elapsed.TotalSeconds, 0))|$($Config.ExportDir)"
+Write-GuiEvent "COMPLETE" $completeValue
+Pause-IfInteractive

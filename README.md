@@ -2,12 +2,25 @@
 
 [中文说明](README.zh-CN.md)
 
-A zero-dependency PowerShell script that exports all OneNote notebooks to Obsidian-compatible Markdown files with full hierarchy, images, attachments, and formatting preserved.
+A portable Windows desktop tool that exports OneNote notebooks to Obsidian-compatible Markdown files with full hierarchy, images, attachments, and formatting preserved.
+
+## Download
+
+1. Download `OneNote-to-Obsidian.exe` from [Releases](https://github.com/MacTian/OneNote-to-Obsidian/releases/latest)
+2. Double-click the exe. No installation is required.
+3. Open desktop OneNote and load at least one notebook
+4. Choose an export folder and click the one-click conversion button
+
+The app automatically checks the OneNote desktop process, automation connection, and the number of opened notebooks. It shows clear guidance when OneNote is not open or no notebook is loaded.
 
 ## Features
 
+- **Portable exe** — one file, no .NET 8 runtime or installer required
+- **Automatic connection detection** — monitors OneNote process and opened notebooks
+- **Visual workflow** — folder picker, real-time progress, and activity log
+- **One-click conversion** — exports every notebook currently opened in OneNote
+- **Clear runtime guidance** — actionable messages for connection and export errors
 - **Zero external dependencies** — no Pandoc, no third-party tools
-- **One-click execution** — double-click `.bat` to run
 - **Obsidian-native output** — YAML frontmatter, `![[image]]` syntax, wikilinks
 - **Full content support** — bold, italic, strikethrough, underline, lists, tables, todos, headings, hyperlinks
 - **Bidirectional links** — OneNote internal links converted to Obsidian `[[wikilinks]]`
@@ -27,12 +40,32 @@ A zero-dependency PowerShell script that exports all OneNote notebooks to Obsidi
 
 ## Quick Start
 
-1. Download `ExportOneNoteToObsidian.ps1` and `OneNote-to-Obsidian.bat`
-2. Place both files in the same directory
-3. Open OneNote desktop and ensure all notebooks are loaded
-4. Double-click `OneNote-to-Obsidian.bat`
+1. Download and double-click `OneNote-to-Obsidian.exe`
+2. Open OneNote desktop and load the notebooks you want to export
+3. Select the output folder
+4. Click the one-click conversion button
+
+The default output is `Documents\Obsidian\MyKnowledge`. Any Obsidian vault or output folder can be selected.
+
+## Build From Source
+
+Requirements: Windows, .NET Framework 4.x compiler, and desktop OneNote installed.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+The executable is written to `dist\OneNote-to-Obsidian.exe`.
 
 ## Usage
+
+Desktop app:
+
+```text
+Open desktop OneNote -> choose output folder -> one-click convert
+```
+
+The original PowerShell engine remains available for advanced usage:
 
 ```powershell
 # Basic usage (exports to ~/Documents/Obsidian/MyKnowledge)
@@ -52,6 +85,9 @@ A zero-dependency PowerShell script that exports all OneNote notebooks to Obsidi
 
 # Set large file threshold (MB)
 .\ExportOneNoteToObsidian.ps1 -LargeFileMB 20
+
+# Non-interactive mode used by the desktop app
+.\ExportOneNoteToObsidian.ps1 -ExportDir "D:\MyVault" -Force -NonInteractive
 ```
 
 ## Output Structure
