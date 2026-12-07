@@ -2,16 +2,26 @@
 
 [中文说明](README.zh-CN.md)
 
+> Current release: **v1.0.0** · [Download portable exe](https://github.com/MacTian/OneNote-to-Obsidian/releases/download/v1.0.0/OneNote-to-Obsidian.exe)
+
 A portable Windows desktop tool that exports OneNote notebooks to Obsidian-compatible Markdown files with full hierarchy, images, attachments, and formatting preserved.
 
 ## Download
 
-1. Download `OneNote-to-Obsidian.exe` from [Releases](https://github.com/MacTian/OneNote-to-Obsidian/releases/latest)
+1. Download [OneNote-to-Obsidian.exe](https://github.com/MacTian/OneNote-to-Obsidian/releases/download/v1.0.0/OneNote-to-Obsidian.exe)
 2. Double-click the exe. No installation is required.
 3. Open desktop OneNote and load at least one notebook
 4. Choose an export folder and click the one-click conversion button
 
 The app automatically checks the OneNote desktop process, automation connection, and the number of opened notebooks. It shows clear guidance when OneNote is not open or no notebook is loaded.
+
+v1.0.0 release page: [GitHub Release](https://github.com/MacTian/OneNote-to-Obsidian/releases/tag/v1.0.0)
+
+SHA256:
+
+```text
+177C28675FE4D94F188CDB79CA040CBB81834B1C53A8B2B2B29D45B8554EC131
+```
 
 ## Features
 
@@ -35,7 +45,7 @@ The app automatically checks the OneNote desktop process, automation connection,
 - Windows 10/11
 - PowerShell 5.1+ (built-in)
 - .NET Framework 4.5+ (built-in)
-- OneNote desktop (Microsoft 365 or 2016) — **not** OneNote for Windows 10 (UWP)
+- OneNote desktop (Microsoft 365, 2016, or 2021) — **not** OneNote for Windows 10 (UWP)
 - OneNote must be running with notebooks open
 
 ## Quick Start
@@ -46,6 +56,14 @@ The app automatically checks the OneNote desktop process, automation connection,
 4. Click the one-click conversion button
 
 The default output is `Documents\Obsidian\MyKnowledge`. Any Obsidian vault or output folder can be selected.
+
+## Common Prompts
+
+- **Windows reports an unknown publisher**: the exe is not commercially code-signed. Choose "More info" and continue if you downloaded it from this repository.
+- **OneNote is not running**: open desktop OneNote and wait for the notebooks to finish loading.
+- **No notebooks are open**: open at least one notebook in OneNote, then click the detect button again.
+- **The automation interface is unavailable**: wait a few seconds and retry, or restart OneNote.
+- **OneNote for Windows 10/11 is detected**: that version does not support automation export. Use Microsoft 365, 2016, or 2021 desktop OneNote.
 
 ## Build From Source
 

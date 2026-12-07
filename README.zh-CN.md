@@ -1,15 +1,25 @@
 # OneNote to Obsidian 导出工具
 
+> 当前版本：**v1.0.0** · [直接下载免安装版](https://github.com/MacTian/OneNote-to-Obsidian/releases/download/v1.0.0/OneNote-to-Obsidian.exe)
+
 免安装 Windows 小工具，将 OneNote 桌面版笔记本完整导出为 Obsidian 兼容的 Markdown 文件，保留层级结构、图片、附件和格式。
 
 ## 下载运行
 
-1. 从 [Releases](https://github.com/MacTian/OneNote-to-Obsidian/releases/latest) 下载 `OneNote-to-Obsidian.exe`
+1. 下载 [OneNote-to-Obsidian.exe](https://github.com/MacTian/OneNote-to-Obsidian/releases/download/v1.0.0/OneNote-to-Obsidian.exe)
 2. 直接双击运行，无需安装
 3. 打开 OneNote 桌面版，并至少打开一个笔记本
 4. 在工具中选择导出路径，点击“一键转换为 Obsidian”
 
 程序会自动检测 OneNote 桌面版进程、自动化接口和已打开的笔记本。连接正常后，“一键转换”按钮才会启用。
+
+v1.0.0 发布页：[GitHub Release](https://github.com/MacTian/OneNote-to-Obsidian/releases/tag/v1.0.0)
+
+SHA256：
+
+```text
+177C28675FE4D94F188CDB79CA040CBB81834B1C53A8B2B2B29D45B8554EC131
+```
 
 ## 功能特性
 
@@ -31,9 +41,9 @@
 ## 系统要求
 
 - Windows 10/11
-- PowerShell 5.1+（系统自带）
-- .NET Framework 4.5+（系统自带）
-- OneNote 桌面版（Microsoft 365 或 2016）— **不支持** OneNote for Windows 10 (UWP)
+- PowerShell 5.1+（Windows 自带）
+- .NET Framework 4.5+（Windows 自带）
+- OneNote 桌面版（Microsoft 365、2016 或 2021）— **不支持** OneNote for Windows 10 (UWP)
 - OneNote 必须正在运行且笔记已打开
 
 ## 快速开始
@@ -44,6 +54,14 @@
 4. 点击“一键转换为 Obsidian”
 
 程序默认保存到 `文档\Obsidian\MyKnowledge`，也可以在界面中改选 Obsidian 仓库或任意目录。
+
+## 常见提示
+
+- **Windows 提示“未知发布者”**：当前 exe 未做商业代码签名，可选择“更多信息”后继续运行。
+- **OneNote 尚未启动**：打开桌面版 OneNote，并等待笔记本加载完成。
+- **没有打开的笔记本**：在 OneNote 中至少打开一个笔记本，然后再点击“立即检测”。
+- **自动化接口不可用**：等待几秒后重试；如果仍然失败，重启 OneNote。
+- **检测到应用商店版 OneNote**：该版本不支持自动化导出，请使用 Microsoft 365、2016 或 2021 桌面版。
 
 ## 从源码构建
 
